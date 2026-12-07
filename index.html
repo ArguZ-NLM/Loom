@@ -318,7 +318,7 @@ article.doc.home { padding-top: 40px; }
 }
 
 /* ===== moving pictures: still until hovered (tapped on phones) */
-figure.live .oled { position: relative; cursor: pointer; }
+figure.live .oled { position: relative; }
 figure.live .oled::after { content: "\25B6"; position: absolute; right: 14px; bottom: 12px; font: 600 11px/1 "IBM Plex Sans", sans-serif; color: #000; background: rgba(255,255,255,.85); border-radius: 3px; padding: 3px 5px 3px 6px; transition: opacity .2s; }
 figure.live.playing .oled::after { opacity: 0; }
 
@@ -1787,16 +1787,14 @@ go();
 })();
 </script>
 <script>
-/* moving pictures: the GIF plays while the pointer is over it, or after a tap */
+/* moving pictures: on the section pages every picture plays all the time,
+   started when it scrolls into view (Sascha 2026-12-07); the home cards play on hover */
 (function(){
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+    var img = e.target; if (e.isIntersecting && img.src !== img.dataset.gifAbs) { img.src = img.dataset.gif; img.dataset.gifAbs = img.src; }
+  }); }, {rootMargin: '200px'});
   document.querySelectorAll('figure.live img[data-gif]').forEach(function(img){
-    var still = img.src, fig = img.closest('figure');
-    function play(){ if (fig.classList.contains('playing')) return; img.src = img.dataset.gif; fig.classList.add('playing'); }
-    function stop(){ img.src = still; fig.classList.remove('playing'); }
-    fig.addEventListener('mouseenter', play);
-    fig.addEventListener('mouseleave', stop);
-    img.addEventListener('click', function(e){ if (e.pointerType === 'mouse') return; fig.classList.contains('playing') ? stop() : play(); });
-    new Image().src = img.dataset.gif;   /* warm the cache */
+    img.closest('figure').classList.add('playing'); io.observe(img);
   });
 })();
 </script>
